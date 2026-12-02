@@ -9,13 +9,13 @@ version = '1.0.0'
 group = 'com.example.disasters'
 
 base {
-    archivesName = 'naturaldisasters-forge-26.1.2'
+    archivesName = 'naturaldisasters-forge-26.1.1'
 }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 minecraft {
-    mappings channel: 'official', version: '26.1.2'
+    mappings channel: 'official', version: '26.1.1'
 
     runs {
         configureEach {
@@ -37,7 +37,7 @@ repositories {
 }
 
 dependencies {
-    implementation minecraft.dependency('net.minecraftforge:forge:26.1.2-64.1.6')
+    implementation minecraft.dependency('net.minecraftforge:forge:26.1.1-63.0.2')
 }
 
 tasks.withType(JavaCompile).configureEach {
