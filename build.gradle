@@ -20,22 +20,22 @@ java {
 }
 
 repositories {
-    // 1. Ưu tiên kho của Mojang lên ĐẦU TIÊN để tránh lỗi 429
+    // 1. Kho của Mojang (phải có libraries. ở đầu)
     maven {
         name = 'Mojang'
-        url = 'https://minecraft.net'
+        url = 'https://' + 'libraries.minecraft.net/'
         content {
             includeGroup 'com.mojang'
         }
     }
 
-    // 2. Kho của Minecraft Forge
+    // 2. Kho của Minecraft Forge (phải có maven. ở đầu)
     maven {
         name = 'MinecraftForge'
-        url = 'https://minecraftforge.net'
+        url = 'https://' + 'maven.minecraftforge.net/'
     }
 
-    // 3. Cấm Maven Central tìm com.mojang để không bị chặn giới hạn truy cập
+    // 3. Cấm Maven Central tìm com.mojang để tránh lỗi 429
     mavenCentral {
         content {
             excludeGroup 'com.mojang'
