@@ -1,99 +1,86 @@
 plugins {
-    id 'java-library'
+    id 'java'
     id 'eclipse'
     id 'idea'
-    id 'net.minecraftforge.gradle' version '7.0.+'
+    id 'maven-publish'
+    id 'net.minecraftforge.gradle' version '7.0.41'
 }
 
-version = mod_version
-group = mod_group_id
+group = 'com.phnhh8.naturaldisasters'
+version = '1.0.0'
 
 base {
-    archivesName = "${mod_id}-forge-${minecraft_version}"
+    archivesName = 'naturaldisasters-forge-1.21.7'
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    // 1. Ưu tiên kho của Mojang lên ĐẦU TIÊN để tránh lỗi 429
+    maven {
+        name = 'Mojang'
+        url = 'https://minecraft.net'
+        content {
+            includeGroup 'com.mojang'
+        }
+    }
+
+    // 2. Kho của Minecraft Forge
+    maven {
+        name = 'MinecraftForge'
+        url = 'https://maven.minecraftforge.net/'
+    }
+
+    // 3. Cấm Maven Central tìm com.mojang để không bị chặn giới hạn truy cập
+    mavenCentral {
+        content {
+            excludeGroup 'com.mojang'
+        }
+    }
+}
 
 minecraft {
-    mappings channel: 'official', version: minecraft_version
+    mappings channel: 'official', version: '1.21.7'
 
     runs {
         configureEach {
-            workingDir = layout.projectDirectory.dir('run')
-            systemProperty 'forge.logging.console.level', 'debug'
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
         }
-        client {}
+
+        client {
+            property 'forge.enabledGameTestNamespaces', 'naturaldisasters'
+        }
+
         server {
+            property 'forge.enabledGameTestNamespaces', 'naturaldisasters'
             args '--nogui'
         }
     }
 }
 
-repositories {
-    minecraft.mavenizer(repositories)
-    maven { url = 'https://' + 'maven.' + 'minecraftforge.net/' }
-    mavenCentral()
-    maven { url = 'https://' + 'libraries.' + 'minecraft.net/' }
-}
-
 dependencies {
-    implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
+    implementation 'net.minecraftforge:forge:1.21.7-57.0.3'
 }
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
-def generatedResourcesDir = layout.buildDirectory.dir("generated/resources")
-
-tasks.register('generateAssets') {
-    outputs.dir(generatedResourcesDir)
-    doLast {
-        def baseDir = new File(generatedResourcesDir.get().asFile, "assets/naturaldisasters")
-        new File(baseDir, "items").mkdirs()
-        new File(baseDir, "models/item").mkdirs()
-
-        def icons = [
-            meteor_caller: "fire_charge", earthquake_caller: "flint", acid_rain_caller: "slime_ball",
-            tornado_caller: "feather", landslide_caller: "clay_ball", nuke_caller: "tnt",
-            tsunami_caller: "water_bucket", volcano_caller: "magma_cream", sinkhole_caller: "ender_pearl",
-            lightning_caller: "blaze_rod", blizzard_caller: "snowball", zombie_caller: "rotten_flesh",
-            disaster_stopper: "barrier"
-        ]
-        icons.each { id, tex ->
-            if (id == "nuke_caller" || id == "disaster_stopper") {
-                String blockModel = (id == "nuke_caller") ? "minecraft:block/tnt" : "minecraft:item/barrier"
-                new File(baseDir, "items/${id}.json").setText("""{"model":{"type":"minecraft:model","model":"${blockModel}"}}""", 'UTF-8')
-            } else {
-                new File(baseDir, "items/${id}.json").setText("""{"model":{"type":"minecraft:model","model":"naturaldisasters:item/${id}"}}""", 'UTF-8')
-                new File(baseDir, "models/item/${id}.json").setText("""{"parent":"minecraft:item/generated","textures":{"layer0":"minecraft:item/${tex}"}}""", 'UTF-8')
-            }
-        }
-    }
-}
-
-sourceSets.main.resources.srcDir(generatedResourcesDir)
-
-processResources {
-    dependsOn('generateAssets')
-    duplicatesStrategy = DuplicatesStrategy.INCLUDE
-
-    var replaceProperties = [
-        minecraft_version      : minecraft_version,
-        minecraft_version_range: minecraft_version_range,
-        forge_version          : forge_version,
-        forge_version_range    : forge_version_range,
-        loader_version_range   : loader_version_range,
-        mod_id                 : mod_id,
-        mod_name               : mod_name,
-        mod_license            : mod_license,
-        mod_version            : mod_version,
-        mod_authors            : mod_authors,
-        mod_description        : mod_description
-    ]
-    inputs.properties replaceProperties
-
-    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
-        expand replaceProperties + [project: project]
+jar {
+    manifest {
+        attributes([
+            'Specification-Title'     : 'Natural Disasters Mod',
+            'Specification-Vendor'    : 'Phnhh_8',
+            'Specification-Version'   : '1',
+            'Implementation-Title'    : project.name,
+            'Implementation-Version'  : project.jar.archiveVersion,
+            'Implementation-Vendor'   : 'Phnhh_8'
+        ])
     }
 }
