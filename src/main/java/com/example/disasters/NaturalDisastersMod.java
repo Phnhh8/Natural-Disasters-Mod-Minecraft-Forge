@@ -18,7 +18,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.hurtingprojectile.LargeFireball;
+import net.minecraft.world.entity.projectile.LargeFireball;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -27,9 +27,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.bus.BusGroup;
+import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.DeferredRegister;
@@ -78,22 +79,22 @@ public class NaturalDisastersMod {
             out.accept(DISASTER_STOPPER.get());
         }).build()
     );
-
     public NaturalDisastersMod(FMLJavaModLoadingContext context) {
-        BusGroup modBusGroup = context.getModBusGroup();
-        ITEMS.register(modBusGroup);
-        TABS.register(modBusGroup);
+        IEventBus modEventBus = context.getModEventBus();
+        ITEMS.register(modEventBus);
+        TABS.register(modEventBus);
 
-        RegisterCommandsEvent.BUS.addListener(event -> {
-            event.getDispatcher().register(Commands.literal("disaster").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+        MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> {
+            event.getDispatcher().register(Commands.literal("disaster").requires(source -> source.hasPermission(2))
                 .then(Commands.argument("type", StringArgumentType.word()).executes(ctx -> {
                     startDisaster(ctx.getSource().getLevel(), StringArgumentType.getString(ctx, "type").toUpperCase(), BlockPos.containing(ctx.getSource().getPosition()));
                     return 1;
                 })));
         });
 
-        TickEvent.LevelTickEvent.Post.BUS.addListener(event -> {
-            if (!(event.level() instanceof ServerLevel level) || level.players().isEmpty()) return;
+        MinecraftForge.EVENT_BUS.addListener((TickEvent.LevelTickEvent event) -> {
+            if (event.phase != TickEvent.Phase.END) return;
+            if (!(event.level instanceof ServerLevel level) || level.players().isEmpty()) return;
             if (++tickCounter >= 6000) {
                 tickCounter = 0;
                 String[] list = {"METEOR", "EARTHQUAKE", "ACID_RAIN", "TORNADO", "LANDSLIDE", "NUKE", "TSUNAMI", "VOLCANO", "SINKHOLE", "LIGHTNING_STORM", "BLIZZARD", "ZOMBIE_APOCALYPSE"};
@@ -114,6 +115,7 @@ public class NaturalDisastersMod {
             }
         });
     }
+
     public static class DisasterItem extends Item {
         private final String type;
         private final String displayName;
