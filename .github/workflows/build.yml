@@ -1,4 +1,4 @@
-name: Build Forge 1.21.7 Mod
+name: Build Forge Mod
 
 on:
   push:
@@ -23,17 +23,15 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '9.3.0'
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
 
       - name: Build with Gradle
-        run: gradle build
+        run: ./gradlew build
 
-      - name: Upload built mod JAR
+      - name: Upload Mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: naturaldisasters-forge-1.21.7
-          path: |
-            build/libs/*.jar
-            !build/libs/*-sources.jar
-            !build/libs/*-dev.jar
+          name: Natural-Disasters-Mod-Forge-1.21.7
+          path: build/libs/*.jar
