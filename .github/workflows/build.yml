@@ -24,10 +24,10 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.3.0'
+          gradle-version: '8.11.1'
 
       - name: Build with Gradle
-        run: gradle build
+        run: gradle build --no-daemon
 
       - name: Upload Mod JAR
         uses: actions/upload-artifact@v4
