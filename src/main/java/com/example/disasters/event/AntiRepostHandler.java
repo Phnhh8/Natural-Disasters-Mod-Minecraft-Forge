@@ -16,8 +16,8 @@ import java.nio.file.Path;
 @Mod.EventBusSubscriber(modid = "naturaldisasters")
 public class AntiRepostHandler {
 
-    private static final String OFFICIAL_JAR_NAME = "naturaldisasters-26.3-1.0.0.jar";
-    private static final String CURSEFORGE_URL = "https://" + "://curseforge.com";
+    private static final String OFFICIAL_JAR_NAME = "naturaldisasters-forge-1.21.7-1.0.0.jar";
+    private static final String CURSEFORGE_URL = "https://curseforge.com";
 
     @SubscribeEvent
     public static void onPlayerJoin(PlayerEvent.PlayerLoggedInEvent event) {
@@ -31,7 +31,7 @@ public class AntiRepostHandler {
             if (!actualFileName.equals(OFFICIAL_JAR_NAME)) {
                 Component msg = Component.literal("[CẢNH BÁO / WARNING] ")
                         .withStyle(ChatFormatting.RED, ChatFormatting.BOLD)
-                        .append(Component.literal("Bạn đang dùng bản mod re-up trái phép. Tải bản gốc tại CurseForge: ")
+                        .append(Component.literal("You are using an unauthorized re-upload of this mod. Download the original version from CurseForge:")
                                 .withStyle(ChatFormatting.YELLOW))
                         .append(Component.literal("[Tải bản chính chủ]")
                                 .withStyle(Style.EMPTY
@@ -39,7 +39,7 @@ public class AntiRepostHandler {
                                         .withUnderlined(true)
                                         .withClickEvent(new ClickEvent.OpenUrl(URI.create(CURSEFORGE_URL)))));
 
-                player.sendSystemMessage(msg);
+                player.displayClientMessage(msg, false);
             }
         } catch (Exception ignored) {
         }
