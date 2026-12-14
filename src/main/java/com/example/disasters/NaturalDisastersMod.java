@@ -27,10 +27,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.DeferredRegister;
@@ -80,11 +78,11 @@ public class NaturalDisastersMod {
         }).build()
     );
     public NaturalDisastersMod(FMLJavaModLoadingContext context) {
-        IEventBus modEventBus = context.getModEventBus();
-        ITEMS.register(modEventBus);
-        TABS.register(modEventBus);
+        var modBusGroup = context.getModBusGroup();
+        ITEMS.register(modBusGroup);
+        TABS.register(modBusGroup);
 
-        MinecraftForge.EVENT_BUS.addListener((RegisterCommandsEvent event) -> {
+        RegisterCommandsEvent.BUS.addListener(event -> {
             event.getDispatcher().register(Commands.literal("disaster").requires(source -> source.hasPermission(2))
                 .then(Commands.argument("type", StringArgumentType.word()).executes(ctx -> {
                     startDisaster(ctx.getSource().getLevel(), StringArgumentType.getString(ctx, "type").toUpperCase(), BlockPos.containing(ctx.getSource().getPosition()));
@@ -92,9 +90,8 @@ public class NaturalDisastersMod {
                 })));
         });
 
-        MinecraftForge.EVENT_BUS.addListener((TickEvent.LevelTickEvent event) -> {
-            if (event.phase != TickEvent.Phase.END) return;
-            if (!(event.level instanceof ServerLevel level) || level.players().isEmpty()) return;
+        TickEvent.LevelTickEvent.Post.BUS.addListener(event -> {
+            if (!(event.level() instanceof ServerLevel level) || level.players().isEmpty()) return;
             if (++tickCounter >= 6000) {
                 tickCounter = 0;
                 String[] list = {"METEOR", "EARTHQUAKE", "ACID_RAIN", "TORNADO", "LANDSLIDE", "NUKE", "TSUNAMI", "VOLCANO", "SINKHOLE", "LIGHTNING_STORM", "BLIZZARD", "ZOMBIE_APOCALYPSE"};
@@ -127,7 +124,7 @@ public class NaturalDisastersMod {
             if (!level.isClientSide() && level instanceof ServerLevel sl) {
                 if (type.equals("STOP")) {
                     activeDisaster = "NONE"; disasterDuration = 0; tornadoPos = null; targetPos = null;
-                    player.sendSystemMessage(Component.literal("§a[HỆ THỐNG] §fĐã dừng toàn bộ thảm họa!"));
+                    player.displayClientMessage(Component.literal("§a[HỆ THỐNG] §fĐã dừng toàn bộ thảm họa!"), false);
                 } else startDisaster(sl, type, player.blockPosition());
                 player.getCooldowns().addCooldown(this.getDefaultInstance(), 40);
             }
@@ -144,13 +141,12 @@ public class NaturalDisastersMod {
         else if (type.equals("VOLCANO")) targetPos = pos.offset(24, 0, 24);
         else if (type.equals("SINKHOLE")) targetPos = pos;
         else if (type.equals("ZOMBIE_APOCALYPSE")) cmd(level, "time set midnight");
-        for (ServerPlayer p : level.players()) p.sendSystemMessage(Component.literal("§c[CẢNH BÁO] §eThiên tai: §l" + type));
+        for (ServerPlayer p : level.players()) p.displayClientMessage(Component.literal("§c[CẢNH BÁO] §eThiên tai: §l" + type), false);
     }
 
     private static void cmd(ServerLevel l, String c) {
         l.getServer().getCommands().performPrefixedCommand(l.getServer().createCommandSourceStack().withSuppressedOutput(), c);
     }
-
     private static void runTsunami(ServerLevel level) {
         if (disasterDuration % 4 == 0 && tsunamiWaveX < 70) {
             int cx = targetPos.getX() + tsunamiWaveX;
@@ -223,6 +219,7 @@ public class NaturalDisastersMod {
             }
         }
     }
+
     private static void runTornado(ServerLevel level) {
         Vec3 dir = level.players().get(0).position().subtract(tornadoPos).normalize();
         tornadoPos = tornadoPos.add(dir.x * 0.25, 0, dir.z * 0.25);
@@ -243,7 +240,7 @@ public class NaturalDisastersMod {
         if (disasterDuration > 100) {
             if (disasterDuration % 20 == 0) {
                 for (ServerPlayer p : level.players()) {
-                    p.sendSystemMessage(Component.literal("§4§l[HẠT NHÂN] §eNổ sau: §c" + ((disasterDuration - 100) / 20) + "s"));
+                    p.displayClientMessage(Component.literal("§4§l[HẠT NHÂN] §eNổ sau: §c" + ((disasterDuration - 100) / 20) + "s"), false);
                     level.playSound(null, p.blockPosition(), SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.MASTER, 1f, 0.5f);
                 }
             }
