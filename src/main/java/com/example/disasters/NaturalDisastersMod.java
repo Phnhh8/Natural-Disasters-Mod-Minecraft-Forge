@@ -91,7 +91,7 @@ public class NaturalDisastersMod {
         });
 
         TickEvent.LevelTickEvent.Post.BUS.addListener(event -> {
-            if (!(event.level() instanceof ServerLevel level) || level.players().isEmpty()) return;
+            if (!(event.level instanceof ServerLevel level) || level.players().isEmpty()) return;
             if (++tickCounter >= 6000) {
                 tickCounter = 0;
                 String[] list = {"METEOR", "EARTHQUAKE", "ACID_RAIN", "TORNADO", "LANDSLIDE", "NUKE", "TSUNAMI", "VOLCANO", "SINKHOLE", "LIGHTNING_STORM", "BLIZZARD", "ZOMBIE_APOCALYPSE"};
