@@ -1,24 +1,26 @@
 modLoader="javafml"
-loaderVersion="${loader_version_range}"
-license="${mod_license}"
+loaderVersion="[57,)"
+license="All Rights Reserved"
 
 [[mods]]
-modId="${mod_id}"
-version="${mod_version}"
-displayName="${mod_name}"
-authors="${mod_authors}"
-description='''${mod_description}'''
+modId="naturaldisasters"
+version="1.0.0"
+displayName="Natural Disasters Mod"
+authors="Phnhh_8"
+description='''
+Mod thêm 13 thảm họa thiên nhiên vào Minecraft 1.21.7.
+'''
 
-[[dependencies.${mod_id}]]
+[[dependencies.naturaldisasters]]
     modId="forge"
     mandatory=true
-    versionRange="${forge_version_range}"
+    versionRange="[57,)"
     ordering="NONE"
     side="BOTH"
 
-[[dependencies.${mod_id}]]
+[[dependencies.naturaldisasters]]
     modId="minecraft"
     mandatory=true
-    versionRange="${minecraft_version_range}"
+    versionRange="[1.21.7,1.22)"
     ordering="NONE"
     side="BOTH"
